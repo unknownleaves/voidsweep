@@ -8,13 +8,14 @@ public enum Verdict { LikelyUnused, NotSure, InUse }
 public static class Usage
 {
     public static (Verdict Verdict, string Why) Judge(bool running, DateTime? lastUsed, DateTime? installed,
-        bool support, bool background, bool hasPrograms, bool haveRecords, DateTime now, int unusedDays)
+        bool support, bool hasService, bool serviceRunning, bool hasPrograms, bool haveRecords, DateTime now, int unusedDays)
     {
         if (running) return (Verdict.InUse, "Running right now");
         if (lastUsed is { } u && (now - u).TotalDays < unusedDays) return (Verdict.InUse, $"Opened {Format.Ago(u, now)}");
         if (support) return (Verdict.NotSure, "Other apps may depend on this");
-        if (background) return (Verdict.NotSure, "Works in the background, so it may be in use without being opened");
+        if (serviceRunning) return (Verdict.NotSure, "Its background service is running" + (lastUsed is { } l ? $". Last opened {Format.Ago(l, now)}" : ""));
         if (lastUsed is { } old) return (Verdict.LikelyUnused, $"Last opened {Format.Ago(old, now)}");
+        if (hasService) return (Verdict.NotSure, "Has a background service, so it may be in use without being opened");
         if (!hasPrograms) return (Verdict.NotSure, "Voidsweep could not find the program to check");
         if (!haveRecords) return (Verdict.NotSure, "Windows has no launch records on this PC");
         if (installed is not { } i) return (Verdict.NotSure, "No record of it being opened, and no install date");
@@ -86,7 +87,7 @@ public sealed class LaunchRecords
         if (dash > 0) Note(_prefetch, file[..dash], when);
     }
 
-    public bool IsRunning(string? folder) => folder != null && _running.Any(r => PathGuard.Within(r, folder));
+    public List<string> Running(string? folder) => folder == null ? [] : [.. _running.Where(r => PathGuard.Within(r, folder))];
 
     public DateTime? LastUse(string name, string? folder, string? program, string? package, IEnumerable<string> programNames)
     {

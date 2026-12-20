@@ -104,7 +104,7 @@ public static partial class AppCatalog
                         Size = k.GetValue("EstimatedSize") is int kb && kb > 0 ? kb * 1024L : 0,
                         UninstallCommand = normal, QuietCommand = S("QuietUninstallString"), IsMsi = k.GetValue("WindowsInstaller") is 1,
                         KeyName = key, Entry = (hive, view, UninstallKey + "\\" + key),
-                        Blocked = IsHardwareDriver(name, publisher) ? "Your hardware needs this driver" : key == "Microsoft Edge" ? "This is part of Windows" : null,
+                        Blocked = IsHardwareDriver(name, publisher) ? "Your hardware needs this driver" : (key == "Microsoft Edge" || name == "Microsoft Edge") ? "This is part of Windows" : null,
                     });
                 }
                 catch { }
@@ -172,9 +172,10 @@ public static partial class AppCatalog
 
     static void Judge(InstalledApp app, LaunchRecords records, List<ServiceInfo> services, bool hasPrograms, int days)
     {
-        bool background = app.Folder != null && services.Any(s => PathGuard.Within(s.Path, app.Folder));
-        (app.Verdict, app.Why) = Usage.Judge(records.IsRunning(app.Folder), app.LastUsed, app.Installed, IsSupport(app.Name) || app.Blocked != null,
-            background, hasPrograms || app.IsStore || app.Program != null, records.Any, DateTime.UtcNow, days);
+        var own = services.Where(s => app.Folder != null && PathGuard.Within(s.Path, app.Folder)).Select(s => s.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var running = records.Running(app.Folder);
+        (app.Verdict, app.Why) = Usage.Judge(running.Any(r => !own.Contains(r)), app.LastUsed, app.Installed, IsSupport(app.Name) || app.Blocked != null,
+            own.Count > 0, running.Any(own.Contains), hasPrograms || app.IsStore || app.Program != null, records.Any, DateTime.UtcNow, days);
         if (app.Blocked != null) app.Why = app.Blocked;
     }
 

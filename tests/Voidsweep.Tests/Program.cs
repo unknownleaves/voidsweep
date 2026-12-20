@@ -69,11 +69,11 @@ Test("uninstall commands parse", () =>
 var now = new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc);
 Test("verdicts need evidence", () =>
 {
-    Verdict J(bool run = false, int? used = null, int? inst = 500, bool sup = false, bool bg = false, bool prog = true, bool rec = true) =>
-        Usage.Judge(run, used is { } u ? now.AddDays(-u) : null, inst is { } i ? now.AddDays(-i) : null, sup, bg, prog, rec, now, 90).Verdict;
+    Verdict J(bool run = false, int? used = null, int? inst = 500, bool sup = false, bool bg = false, bool live = false, bool prog = true, bool rec = true) =>
+        Usage.Judge(run, used is { } u ? now.AddDays(-u) : null, inst is { } i ? now.AddDays(-i) : null, sup, bg, live, prog, rec, now, 90).Verdict;
     Eq(Verdict.InUse, J(run: true, used: 900)); Eq(Verdict.InUse, J(used: 5)); Eq(Verdict.LikelyUnused, J(used: 200));
     Eq(Verdict.LikelyUnused, J()); Eq(Verdict.NotSure, J(inst: 10)); Eq(Verdict.NotSure, J(inst: null)); Eq(Verdict.NotSure, J(sup: true, used: 400));
-    Eq(Verdict.NotSure, J(bg: true)); Eq(Verdict.NotSure, J(prog: false)); Eq(Verdict.NotSure, J(rec: false));
+    Eq(Verdict.NotSure, J(bg: true)); Eq(Verdict.LikelyUnused, J(bg: true, used: 400)); Eq(Verdict.NotSure, J(bg: true, live: true, used: 400)); Eq(Verdict.NotSure, J(prog: false)); Eq(Verdict.NotSure, J(rec: false));
 });
 Test("launch records decode and match", () =>
 {

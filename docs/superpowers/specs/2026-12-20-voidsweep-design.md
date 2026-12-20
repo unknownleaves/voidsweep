@@ -19,7 +19,7 @@
 - Locked item: close what holds it, retry, take ownership, retry, then delete at next restart. Windows' own processes are never closed.
 - Apps: close, run own uninstaller, then remove folder, services, startup entries, shortcuts and the installed-apps entry. Settings folders are offered unticked.
 - An app folder shared with another installed app is not removed.
-- Last use comes from Windows' launch records (UserAssist, BAM, Prefetch) and running programs. Verdicts: in use, likely unused, not sure. Runtimes and background services are always "not sure" unless in use.
+- Last use comes from Windows' launch records (UserAssist, BAM, Prefetch) and running programs. Verdicts: in use, likely unused, not sure. Runtimes, and apps whose background service is running, are "not sure" unless in use.
 
 ## Look
 Deep violet space, cut-corner panels, Bahnschrift type (ships with Windows). Drive rings are the signature. Cyan = act, magenta = delete, amber = caution.

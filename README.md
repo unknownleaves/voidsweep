@@ -13,7 +13,13 @@ Nothing is selected for you, and a review screen lists everything before it is d
 Windows counts some of its files in two places, so the total for the Windows folder can read higher than the space it really uses.
 
 ## Install
-Run PowerShell as administrator and paste `installer/install.ps1`. Remove it like any other app, from Windows Settings.
+Paste this into PowerShell and choose Yes when Windows asks for permission:
+
+```powershell
+Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "try { [Net.ServicePointManager]::SecurityProtocol = ''Tls12''; irm https://raw.githubusercontent.com/unknownleaves/voidsweep/main/installer/install.ps1 -UseBasicParsing | iex; Start-Sleep 4 } catch { Write-Host $_ -ForegroundColor Red; Read-Host ''Press Enter to close'' }"'
+```
+
+Run it again to update. Remove it like any other app, from Windows Settings.
 
 ## Build
 Needs the .NET 10 SDK on Windows: `dotnet publish src/Voidsweep.App -c Release -r win-x64 --self-contained`

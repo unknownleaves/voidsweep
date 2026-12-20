@@ -43,7 +43,7 @@ public static class FileKinds
         Add(FileKind.Video, "mp4 mkv avi mov wmv webm m4v mpg mpeg ts m2ts flv vob 3gp");
         Add(FileKind.Pictures, "jpg jpeg png gif bmp tif tiff webp heic raw cr2 cr3 nef arw dng psd svg ico");
         Add(FileKind.Music, "mp3 flac wav aac ogg m4a wma opus aiff");
-        Add(FileKind.Archives, "zip rar 7z tar gz bz2 xz zst iso img cab vhd vhdx vmdk wim esd bak");
+        Add(FileKind.Archives, "zip rar 7z tar gz bz2 xz zst iso img cab vsix vhd vhdx vmdk wim esd bak");
         Add(FileKind.Programs, "exe dll msi msix appx sys ocx so pak pck ucas utoc assets bundle jar pdb lib node winmd mui");
         Add(FileKind.Documents, "pdf doc docx xls xlsx ppt pptx txt md csv rtf odt epub html htm json xml one pst ost");
         return m;

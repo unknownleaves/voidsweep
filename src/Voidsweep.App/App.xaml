@@ -16,7 +16,7 @@
     <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
       <Rectangle Stroke="{StaticResource Ion}" StrokeThickness="2" Margin="-3" StrokeDashArray="3 2"/></ControlTemplate></Setter.Value></Setter></Style>
 
-    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
     <Style x:Key="Title" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontSize" Value="30"/>
       <Setter Property="FontWeight" Value="Light"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
     <Style x:Key="Soft" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="14"/>

@@ -60,3 +60,16 @@ jobs:
           if ($LASTEXITCODE -eq 0) { "v$v is already released"; exit 0 }
           if (-not (Test-Path .release)) { 'No .release marker, so nothing is published'; exit 0 }
           gh release create "v$v" out/Voidsweep-win-x64.zip out/Voidsweep-win-x64.zip.sha256 --target ${{ github.sha }} --title "Voidsweep $v" --notes "See the README for how to install."
+      - name: Paste script check # the same command the README gives, against the real release
+        run: |
+          if (-not (Test-Path .release)) { exit 0 }
+          Start-Sleep 20
+          $line = (Get-Content README.md | Where-Object { $_ -like 'Start-Process powershell*' }) -join "`n"
+          if (-not $line) { exit 1 }
+          Set-Content paste.ps1 $line
+          powershell -NoProfile -ExecutionPolicy Bypass -File paste.ps1
+          for ($i = 0; $i -lt 60 -and -not (Get-Process Voidsweep -ErrorAction SilentlyContinue); $i++) { Start-Sleep 3 }
+          Start-Sleep 5
+          $p = Get-Process Voidsweep -ErrorAction SilentlyContinue
+          if (-not $p -or $p.Path -ne 'C:\Program Files\Voidsweep\Voidsweep.exe') { 'Voidsweep did not start'; exit 1 }
+          "Running: $($p.Path) $($p.MainWindowTitle)"
