@@ -1,0 +1,59 @@
+name: Build
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: Publish app
+        id: publish
+        run: |
+          mkdir out | Out-Null
+          dotnet publish src/Voidsweep.App -c Release -r win-x64 --self-contained -o out/app 2>&1 | Tee-Object out/build.txt
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Tests
+        run: |
+          dotnet run -c Release --project tests/Voidsweep.Tests 2>&1 | Tee-Object out/tests.txt
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Screens
+        run: |
+          $p = Start-Process out/app/Voidsweep.exe -ArgumentList '--screenshots', "$pwd\out\shots" -PassThru
+          if (-not $p.WaitForExit(420000)) { $p.Kill() }
+          if (-not (Test-Path out/shots/ok.txt)) { Get-Content out/shots/error.txt -ErrorAction SilentlyContinue; exit 1 }
+      - name: Package
+        run: |
+          Copy-Item installer/uninstall.ps1 out/app/
+          Compress-Archive out/app/* out/Voidsweep-win-x64.zip
+          (Get-FileHash out/Voidsweep-win-x64.zip -Algorithm SHA256).Hash | Set-Content out/Voidsweep-win-x64.zip.sha256
+      - name: Install and uninstall check
+        run: |
+          ./installer/install.ps1 -Zip "$pwd\out\Voidsweep-win-x64.zip" -NoLaunch 2>&1 | Tee-Object out/install.txt
+          if (-not (Test-Path 'C:\Program Files\Voidsweep\Voidsweep.exe')) { exit 1 }
+          if (-not (Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Voidsweep)) { exit 1 }
+          ./installer/install.ps1 -Zip "$pwd\out\Voidsweep-win-x64.zip" -NoLaunch
+          powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\Program Files\Voidsweep\uninstall.ps1'
+          Start-Sleep 6
+          if (Test-Path 'C:\Program Files\Voidsweep') { 'uninstall left files' | Tee-Object out/install.txt -Append; exit 1 }
+      - name: Save results for review
+        if: always()
+        run: |
+          mkdir review | Out-Null
+          Copy-Item out/*.txt, out/shots review -Recurse -ErrorAction SilentlyContinue
+          cd review; git init -q; git checkout -q -b build-results; git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q -m "Results for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-results
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) { "v$v is already released"; exit 0 }
+          if (-not (Test-Path .release)) { 'No .release marker, so nothing is published'; exit 0 }
+          gh release create "v$v" out/Voidsweep-win-x64.zip out/Voidsweep-win-x64.zip.sha256 --target ${{ github.sha }} --title "Voidsweep $v" --notes "See the README for how to install."

@@ -1,0 +1,109 @@
+<Application x:Class="Voidsweep.App.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="clr-namespace:Voidsweep.App" ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Abyss" Color="#0E0A2B"/>
+    <SolidColorBrush x:Key="Hull" Color="#19133F"/>
+    <SolidColorBrush x:Key="HullUp" Color="#251C5C"/>
+    <SolidColorBrush x:Key="Seam" Color="#3D3285"/>
+    <SolidColorBrush x:Key="Ink" Color="#F0EDFF"/>
+    <SolidColorBrush x:Key="Dim" Color="#ADA4DE"/>
+    <SolidColorBrush x:Key="Ion" Color="#43E5FF"/>
+    <SolidColorBrush x:Key="Plasma" Color="#FF4FA3"/>
+    <SolidColorBrush x:Key="Solar" Color="#FFC052"/>
+    <FontFamily x:Key="Face">Bahnschrift, Segoe UI</FontFamily>
+    <FontFamily x:Key="Glyphs">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Rectangle Stroke="{StaticResource Ion}" StrokeThickness="2" Margin="-3" StrokeDashArray="3 2"/></ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style x:Key="Title" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontSize" Value="30"/>
+      <Setter Property="FontWeight" Value="Light"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style x:Key="Soft" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+
+    <Style x:Key="Act" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Abyss}"/><Setter Property="Background" Value="{StaticResource Ion}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Ion}"/><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="24,11"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <v:CutPanel x:Name="p" Fill="{TemplateBinding Background}" Edge="{TemplateBinding BorderBrush}" Cut="10" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/></v:CutPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="p" Property="Opacity" Value="0.86"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="p" Property="Opacity" Value="0.7"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="p" Property="Opacity" Value="0.35"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Act}"><Setter Property="Background" Value="{StaticResource Plasma}"/><Setter Property="BorderBrush" Value="{StaticResource Plasma}"/></Style>
+    <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource Act}"><Setter Property="Background" Value="{StaticResource HullUp}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Seam}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontWeight" Value="Normal"/></Style>
+    <Style x:Key="Icon" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontFamily" Value="{StaticResource Glyphs}"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="b" Background="Transparent">
+        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource HullUp}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Crumb" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Ion}"/><Setter Property="FontSize" Value="15"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="3,4"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="16"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Margin" Value="0,0,0,4"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <v:CutPanel x:Name="p" Fill="Transparent" Edge="Transparent" Cut="10" Padding="14,11">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Glyphs}" FontSize="17" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/></StackPanel></v:CutPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="p" Property="Fill" Value="{StaticResource HullUp}"/><Setter TargetName="p" Property="Edge" Value="{StaticResource Seam}"/><Setter Property="Foreground" Value="{StaticResource Ion}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="p" Property="Opacity" Value="0.4"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Chip" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="14"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <v:CutPanel x:Name="p" Fill="Transparent" Edge="{StaticResource Seam}" Cut="7" Padding="13,7"><ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/></v:CutPanel>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="p" Property="Fill" Value="{StaticResource HullUp}"/><Setter TargetName="p" Property="Edge" Value="{StaticResource Ion}"/><Setter Property="Foreground" Value="{StaticResource Ion}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox"><Grid Background="Transparent"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <v:CutPanel x:Name="p" Width="22" Height="22" Cut="5" Fill="{StaticResource Abyss}" Edge="{StaticResource Dim}" VerticalAlignment="Center">
+          <Path x:Name="t" Data="M4,10.5 L8.5,15 L17,6" Stroke="{StaticResource Abyss}" StrokeThickness="2.6" Visibility="Collapsed"/></v:CutPanel>
+        <TextBlock x:Name="l" Text="&#xE72E;" FontFamily="{StaticResource Glyphs}" Foreground="{StaticResource Dim}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+        <ContentPresenter x:Name="c" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/></Grid>
+        <ControlTemplate.Triggers><Trigger Property="Content" Value="{x:Null}"><Setter TargetName="c" Property="Margin" Value="0"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="p" Property="Edge" Value="{StaticResource Ion}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="p" Property="Fill" Value="{StaticResource Plasma}"/><Setter TargetName="p" Property="Edge" Value="{StaticResource Plasma}"/><Setter TargetName="t" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="p" Property="Visibility" Value="Hidden"/><Setter TargetName="l" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="CaretBrush" Value="{StaticResource Ion}"/><Setter Property="FontSize" Value="15"/><Setter Property="SelectionBrush" Value="{StaticResource Ion}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><v:CutPanel x:Name="p" Cut="8" Fill="{StaticResource Hull}" Edge="{StaticResource Seam}" Padding="12,8"><Grid>
+        <TextBlock x:Name="h" Text="{TemplateBinding Tag}" Foreground="{StaticResource Dim}" Visibility="Collapsed" IsHitTestVisible="False" Margin="2,0"/><ScrollViewer x:Name="PART_ContentHost"/></Grid></v:CutPanel>
+        <ControlTemplate.Triggers><Trigger Property="Text" Value=""><Setter TargetName="h" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="p" Property="Edge" Value="{StaticResource Ion}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Page" TargetType="RepeatButton"><Setter Property="Focusable" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value></Setter></Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/><Setter Property="MinWidth" Value="10"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Track x:Name="PART_Track" IsDirectionReversed="True">
+        <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Page}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Page}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
+        <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{StaticResource Seam}" Margin="3,0" MinHeight="30"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      </Track></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/><Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/><Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/></Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="b" Background="Transparent" BorderBrush="#2A2160" BorderThickness="0,0,0,1" Padding="10,9,8,9"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource Hull}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ToolTip"><Setter Property="Background" Value="{StaticResource HullUp}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="BorderBrush" Value="{StaticResource Seam}"/><Setter Property="FontSize" Value="13"/></Style>
+  </Application.Resources>
+</Application>
