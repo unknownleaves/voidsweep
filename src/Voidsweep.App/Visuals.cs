@@ -158,7 +158,7 @@ public sealed class MapView : FrameworkElement
     long _small, _smallCount;
     Box[] _boxes = [];
     int _hover = -1;
-    public Func<Node, bool> IsChosen = _ => false, IsLocked = _ => false;
+    public Func<Node, bool> IsChosen = _ => false, IsSystem = _ => false;
     public event Action<Node>? Open, Toggle;
     public event Action<Node?>? Hover;
 
@@ -203,11 +203,11 @@ public sealed class MapView : FrameworkElement
             var b = _boxes[i]; if (b.W < 3 || b.H < 3) continue;
             var n = At(i); var r = new Rect(b.X + 1.5, b.Y + 1.5, Math.Max(1, b.W - 3), Math.Max(1, b.H - 3));
             var col = Theme.Of(n?.Kind ?? FileKind.Other);
-            bool chosen = n != null && IsChosen(n), locked = n != null && IsLocked(n), hot = i == _hover;
+            bool chosen = n != null && IsChosen(n), locked = n != null && IsSystem(n), hot = i == _hover;
             if (chosen) col = Theme.Plasma;
             double k = locked ? 0.45 : 1;
             var shape = Theme.Cut(r, 9);
-            var fill = new LinearGradientBrush(Color.FromArgb((byte)((hot ? 120 : chosen ? 130 : 82) * k), col.R, col.G, col.B), Color.FromArgb((byte)((hot ? 60 : chosen ? 80 : 26) * k), col.R, col.G, col.B), 55);
+            var fill = new LinearGradientBrush(Color.FromArgb((byte)((hot ? 120 : chosen ? 130 : 96) * k), col.R, col.G, col.B), Color.FromArgb((byte)((hot ? 60 : chosen ? 80 : 26) * k), col.R, col.G, col.B), 55);
             dc.DrawGeometry(fill, null, shape);
             bool label = r.Width > 62 && r.Height > 30;
             dc.PushClip(shape);
@@ -218,7 +218,7 @@ public sealed class MapView : FrameworkElement
                 var inner = Treemap.Layout(kids.Select(c => c.Size).ToList(), new(r.X + 8, r.Y + 50, r.Width - 16, (r.Height - 58) * Math.Clamp((double)kids.Sum(c => c.Size) / n.Size, 0.05, 1)));
                 for (int j = 0; j < inner.Length; j++)
                     if (inner[j].W > 5 && inner[j].H > 5)
-                        dc.DrawGeometry(Theme.B(Theme.Of(kids[j].Kind), 0.13 * k), Theme.Pen(Theme.Of(kids[j].Kind), 1, 0.34 * k), Theme.Cut(new(inner[j].X + 1, inner[j].Y + 1, inner[j].W - 2, inner[j].H - 2), 5));
+                        dc.DrawGeometry(Theme.B(Theme.Of(kids[j].Kind), 0.2 * k), Theme.Pen(Theme.Of(kids[j].Kind), 1, 0.5 * k), Theme.Cut(new(inner[j].X + 1, inner[j].Y + 1, inner[j].W - 2, inner[j].H - 2), 5));
             }
             if (label)
             {

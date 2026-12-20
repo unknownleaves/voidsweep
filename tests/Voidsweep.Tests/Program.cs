@@ -103,6 +103,11 @@ Test("app folders are found safely", () =>
     True(AppCatalog.IsHardwareDriver("NVIDIA Graphics Driver 560", "NVIDIA Corporation")); True(!AppCatalog.IsHardwareDriver("Driver Booster", "IObit"));
     True(AppCatalog.IsSupport("Microsoft Visual C++ 2022 Redistributable")); True(!AppCatalog.IsSupport("VLC media player"));
 });
+Test("apps without a folder are found by shortcut", () =>
+{
+    var m = new Dictionary<string, string> { ["googlechrome"] = "c", ["r462"] = "r", ["vim"] = "v" };
+    Eq("c", AppCatalog.ByShortcut("Google Chrome", m)); Eq("c", AppCatalog.ByShortcut("Google Chrome (64-bit) 131.0.1", m)); Eq(null, AppCatalog.ByShortcut("Chrome", m)); Eq(null, AppCatalog.ByShortcut("Go", m));
+});
 Test("cloud-only files take no space", () => { Eq(0L, Scanner.LocalSize(500, (FileAttributes)0x400000)); Eq(500L, Scanner.LocalSize(500, FileAttributes.Archive)); });
 
 Test("scan totals match the disk, links are not followed", () =>

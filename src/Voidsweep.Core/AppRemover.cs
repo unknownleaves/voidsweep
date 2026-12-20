@@ -109,9 +109,20 @@ public sealed class AppRemover(PathGuard guard, ForceDeleter deleter)
         return found;
     }
 
-    static List<string> Shortcuts(string folder)
+    static List<string> Shortcuts(string folder) => [.. AllShortcuts().Where(l => PathGuard.Within(l.Target, folder)).Select(l => l.File)];
+
+    /// <summary>Start menu names, simplified, and the program each one opens.</summary>
+    public static Dictionary<string, string> StartMenu()
     {
-        var found = new List<string>();
+        var map = new Dictionary<string, string>();
+        foreach (var (file, target) in AllShortcuts())
+            if (target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) map.TryAdd(Usage.Key(System.IO.Path.GetFileNameWithoutExtension(file)), target);
+        return map;
+    }
+
+    static List<(string File, string Target)> AllShortcuts()
+    {
+        var found = new List<(string, string)>();
         try
         {
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
@@ -119,12 +130,7 @@ public sealed class AppRemover(PathGuard guard, ForceDeleter deleter)
             foreach (var dir in new[] { F(Environment.SpecialFolder.CommonPrograms), F(Environment.SpecialFolder.Programs), F(Environment.SpecialFolder.CommonDesktopDirectory), F(Environment.SpecialFolder.DesktopDirectory) }.Distinct())
                 if (Directory.Exists(dir))
                     foreach (var l in Directory.EnumerateFiles(dir, "*.lnk", opts))
-                        try
-                        {
-                            string target = shell.CreateShortcut(l).TargetPath;
-                            if (PathGuard.Normalize(target) is { } t && PathGuard.Within(t, folder)) found.Add(l);
-                        }
-                        catch { }
+                        try { if (PathGuard.Normalize((string)shell.CreateShortcut(l).TargetPath) is { } t) found.Add((l, t)); } catch { }
         }
         catch { }
         return found;

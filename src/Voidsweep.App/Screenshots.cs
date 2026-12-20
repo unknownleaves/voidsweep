@@ -47,7 +47,7 @@ public partial class MainWindow
         Must(!File.Exists(demo + @"\backup.zip") && !Directory.Exists(demo + @"\Old exports"), "demo items deleted"); Must(_roots[0].Size < size, "totals updated");
         Must(app == null || Directory.Exists(app.Folder), "unticked app untouched");
         Directory.Delete(demo, true);
-        File.WriteAllText(Path.Combine(dir, "ok.txt"), "ok");
+        File.Copy(Path.Combine(App.DataFolder, "log.txt"), Path.Combine(dir, "ok.txt"));
         Application.Current.Shutdown();
     }
 }

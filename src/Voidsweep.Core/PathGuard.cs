@@ -25,6 +25,8 @@ public sealed class PathGuard
         foreach (var p in containers) if (Normalize(p) is { } n) _containers.Add(n);
     }
 
+    public const string InsideOnly = "This folder is part of how Windows is organised. You can delete items inside it";
+
     /// <summary>A plain X:\a\b path, or null when it is not one (network share, stream, relative path).</summary>
     public static string? Normalize(string? path)
     {
@@ -77,14 +79,14 @@ public sealed class PathGuard
         var top = n[3..].Split('\\');
         foreach (var r in RootNames) if (Same(top[0], r)) return "Windows needs this";
         if (top.Length == 1)
-            foreach (var r in RootContainers) if (Same(top[0], r)) return "Windows needs this folder";
+            foreach (var r in RootContainers) if (Same(top[0], r)) return InsideOnly;
         foreach (var t in _subtrees)
         {
             if (Within(n, t)) return "Windows needs this";
             if (Within(t, n)) return "This contains files Windows needs";
         }
         foreach (var c in _containers)
-            if (Within(c, n)) return "This folder is part of how Windows is organised. You can delete items inside it";
+            if (Within(c, n)) return InsideOnly;
         if (Within(n, _users) && !n.AsSpan(_users.Length).TrimStart('\\').Contains('\\'))
             return "This is a user account's folder";
         return null;

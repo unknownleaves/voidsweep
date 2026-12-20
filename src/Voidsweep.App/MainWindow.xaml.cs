@@ -34,9 +34,9 @@ public partial class MainWindow : Window
         _services = Services.All();
         _toast.Tick += (_, _) => { _toast.Stop(); Toast.Visibility = Visibility.Collapsed; };
         _sel.Changed += SelectionChanged;
-        Map.IsChosen = _sel.Has; Map.IsLocked = n => _sel.Blocked(n) != null;
+        Map.IsChosen = _sel.Has; Map.IsSystem = n => _sel.Blocked(n) is { } why && why != PathGuard.InsideOnly;
         Map.Open += GoTo; Map.Toggle += n => Choose(n);
-        Map.Hover += n => MapHint.Text = n == null ? "" : _sel.Blocked(n) is { } b ? $"{n.Name.TrimEnd('\\')}: {b}" : $"{n.Name.TrimEnd('\\')}, {Format.Size(n.Size)}, {Format.Count(n.Files, "file", "files")}";
+        Map.Hover += n => MapHint.Text = n == null ? "" : _sel.Blocked(n) is { } b ? b : $"{n.Name.TrimEnd('\\')}, {Format.Size(n.Size)}, {Format.Count(n.Files, "file", "files")}";
         foreach (var k in Enum.GetValues<FileKind>())
         {
             var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 0, 18, 4) };
@@ -120,15 +120,18 @@ public partial class MainWindow : Window
         clock.Start();
         try
         {
-            var appsTask = Task.Run(() => { var a = AppCatalog.Read(_guard); AppCatalog.Inspect(a, _days, cts.Token); return a; });
+            var timer = Stopwatch.StartNew(); double scanned = 0;
+            var appsTask = Task.Run(() => AppCatalog.Read(_guard));
             var roots = await Task.WhenAll(rings.Select(async (r, i) => { var n = await Scanner.ScanAsync(r.Root, progress[i], cts.Token); finished[i] = true; return n; }));
+            scanned = timer.Elapsed.TotalSeconds;
             var apps = await appsTask;
-            _roots = [.. roots]; _apps = apps; _scanned = [.. rings.Select(r => r.Root[..2].ToUpperInvariant())];
+            _roots = [.. roots]; _apps = apps;
+            await Task.Run(() => AppCatalog.Inspect(apps, _days, cts.Token, f => Find(f)?.Size)); _scanned = [.. rings.Select(r => r.Root[..2].ToUpperInvariant())];
             _services = Services.All();
             NavMap.IsEnabled = NavFiles.IsEnabled = NavApps.IsEnabled = true;
             long denied = progress.Sum(p => p.Denied);
             DrivesNote.Text = denied == 0 ? "Scan complete." : $"Scan complete. Windows kept {Format.Count(denied, "folder", "folders")} private, so their sizes are not included.";
-            App.Log($"Scanned {string.Join(", ", _scanned)}: {roots.Sum(r => r.Files)} files, {denied} folders denied, {apps.Count} apps");
+            App.Log($"Scanned {string.Join(", ", _scanned)}: {roots.Sum(r => r.Files)} files, {denied} folders denied, {apps.Count} apps. Files {scanned:0.0}s, everything {timer.Elapsed.TotalSeconds:0.0}s");
             ShowVerdictChips(); ShowApps(); ShowFiles(); GoTo(_roots.Count == 1 ? _roots[0] : null);
             NavMap.IsChecked = true;
         }
@@ -225,7 +228,7 @@ public partial class MainWindow : Window
     {
         if (_apps.Count == 0) return;
         DayChips.IsEnabled = false;
-        try { var a = _apps; int d = _days; await Task.Run(() => AppCatalog.Inspect(a, d, default)); } finally { DayChips.IsEnabled = true; }
+        try { var a = _apps; int d = _days; await Task.Run(() => AppCatalog.Inspect(a, d, default, f => Find(f)?.Size)); } finally { DayChips.IsEnabled = true; }
         ShowVerdictChips(); ShowApps();
     }
 

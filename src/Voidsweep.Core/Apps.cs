@@ -11,7 +11,7 @@ public sealed class InstalledApp
     public string Publisher { get; init; } = "";
     public string Version { get; init; } = "";
     public string? Folder { get; set; }
-    public string? Program { get; init; }
+    public string? Program { get; set; }
     public DateTime? Installed { get; set; }
     public long Size { get; set; }
     public string? UninstallCommand { get; init; }
@@ -35,7 +35,7 @@ public static partial class AppCatalog
 {
     const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
 
-    [GeneratedRegex(@"redistributable|\bruntime\b|\bsdk\b|webview2|\.net\b|\bframework\b|\bvulkan\b|\bopenal\b|\bphysx\b|codec|language pack|targeting pack|host fx", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"redistributable|software development kit|\bruntime\b|\bsdk\b|webview2|\.net\b|\bframework\b|\bvulkan\b|\bopenal\b|\bphysx\b|codec|language pack|targeting pack|host fx", RegexOptions.IgnoreCase)]
     private static partial Regex SupportName();
     [GeneratedRegex(@"\bdrivers?\b|\bchipset\b", RegexOptions.IgnoreCase)] private static partial Regex DriverName();
     [GeneratedRegex(@"nvidia|intel|advanced micro|\bamd\b|realtek|qualcomm|broadcom|synaptics|\belan|mediatek|microsoft|asmedia|dell|lenovo|\bhp\b|hewlett|asus|\bacer\b|samsung|logitech", RegexOptions.IgnoreCase)]
@@ -58,6 +58,14 @@ public static partial class AppCatalog
         if (Good(fromIcon)) return fromIcon;
         var fromExe = uninstaller is { } u && u.File.Contains('\\') ? Dir(u.File) : null;
         return Good(fromExe) ? fromExe : null;
+    }
+
+    public static string? ByShortcut(string appName, IReadOnlyDictionary<string, string> shortcuts)
+    {
+        var plain = Regex.Replace(appName, @"\(.*?\)", " ");
+        foreach (var n in new[] { appName, plain, Regex.Replace(plain, @"\s+v?\d[\d.]*\s*$", "") })
+            if (Usage.Key(n) is { Length: >= 3 } k && shortcuts.TryGetValue(k, out var exe)) return exe;
+        return null;
     }
 
     public static List<InstalledApp> Read(PathGuard guard)
@@ -96,11 +104,20 @@ public static partial class AppCatalog
                         Size = k.GetValue("EstimatedSize") is int kb && kb > 0 ? kb * 1024L : 0,
                         UninstallCommand = normal, QuietCommand = S("QuietUninstallString"), IsMsi = k.GetValue("WindowsInstaller") is 1,
                         KeyName = key, Entry = (hive, view, UninstallKey + "\\" + key),
-                        Blocked = IsHardwareDriver(name, publisher) ? "Your hardware needs this driver" : null,
+                        Blocked = IsHardwareDriver(name, publisher) ? "Your hardware needs this driver" : key == "Microsoft Edge" ? "This is part of Windows" : null,
                     });
                 }
                 catch { }
         }
+        // Many apps never record their folder, but their Start menu shortcut leads to it.
+        var links = AppRemover.StartMenu();
+        foreach (var a in list.Where(a => a.Folder == null))
+            if (ByShortcut(a.Name, links) is { } exe)
+            {
+                a.Program ??= exe;
+                a.Folder = FindFolder(null, exe, null, guard);
+                if (a.Folder != null) a.Installed ??= Directory.GetCreationTimeUtc(a.Folder);
+            }
         list.AddRange(ReadStore());
         return list;
     }
@@ -135,16 +152,21 @@ public static partial class AppCatalog
     }
 
     /// <summary>Fills in real sizes, last use and the verdict.</summary>
-    public static void Inspect(IReadOnlyList<InstalledApp> apps, int unusedDays, CancellationToken ct)
+    public static void Inspect(IReadOnlyList<InstalledApp> apps, int unusedDays, CancellationToken ct, Func<string, long?>? knownSize = null)
     {
         var records = LaunchRecords.Read();
         var services = Services.All();
-        Parallel.ForEach(apps, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, app =>
+        var names = new string[apps.Count][];
+        Parallel.For(0, apps.Count, i => names[i] = [.. ProgramNames(apps[i])]);
+        // A program name that several apps carry says nothing about which one was opened.
+        var shared = names.SelectMany(n => n).GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Parallel.ForEach(apps.Select((a, i) => (a, i)), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, item =>
         {
-            if (app.Folder != null && Scanner.Measure(app.Folder, ct) is > 0 and var size) app.Size = size;
-            var exes = ProgramNames(app);
-            app.LastUsed = records.LastUse(app.Name, app.Folder, app.Program, app.PackageFamily, exes);
-            Judge(app, records, services, exes.Count > 0, unusedDays);
+            var app = item.a;
+            if (app.Folder != null && (knownSize?.Invoke(app.Folder) ?? Scanner.Measure(app.Folder, ct)) is > 0 and var size) app.Size = size;
+            var exes = names[item.i];
+            app.LastUsed = records.LastUse(app.Name, app.Folder, app.Program, app.PackageFamily, exes.Where(e => !shared.Contains(e)));
+            Judge(app, records, services, exes.Length > 0, unusedDays);
         });
     }
 
