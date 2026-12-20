@@ -9,8 +9,11 @@ jobs:
     runs-on: windows-latest
     defaults: { run: { shell: pwsh } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Get the code # actions/checkout cannot read this repo's SHA-256 history
+        run: |
+          git clone -q --depth 1 -b main "https://github.com/${{ github.repository }}" .
+          git log -1 --format=%H
+      - uses: actions/setup-dotnet@v5
         with: { dotnet-version: 10.0.x }
       - name: Publish app
         id: publish
@@ -46,7 +49,7 @@ jobs:
         run: |
           mkdir review | Out-Null
           Copy-Item out/*.txt, out/shots review -Recurse -ErrorAction SilentlyContinue
-          cd review; git init -q; git checkout -q -b build-results; git add -A
+          cd review; git init -q --object-format=sha256; git checkout -q -b build-results; git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q -m "Results for ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-results
       - name: Release
