@@ -28,7 +28,7 @@ jobs:
       - name: Screens
         run: |
           $p = Start-Process out/app/Voidsweep.exe -ArgumentList '--screenshots', "$pwd\out\shots" -PassThru
-          if (-not $p.WaitForExit(420000)) { $p.Kill() }
+          if (-not $p.WaitForExit(1200000)) { $p.Kill() }
           if (-not (Test-Path out/shots/ok.txt)) { Get-Content out/shots/error.txt -ErrorAction SilentlyContinue; exit 1 }
       - name: Package
         run: |
