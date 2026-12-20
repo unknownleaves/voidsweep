@@ -202,7 +202,7 @@ void WindowsTests()
     Test("win: whole app removal, with a broken uninstaller", () =>
     {
         var dir = @"C:\Program Files\VsFakeApp"; Directory.CreateDirectory(dir);
-        File.Copy(@"C:\Windows\System32\PING.EXE", dir + @"\vsfake.exe", true); File.WriteAllBytes(dir + @"\data.bin", new byte[2 << 20]);
+        File.Copy(@"C:\Windows\System32\PING.EXE", dir + @"\vsfake.exe", true); File.Copy(@"C:\Windows\System32\PING.EXE", dir + @"\vssvc.exe", true); File.WriteAllBytes(dir + @"\data.bin", new byte[2 << 20]);
         File.WriteAllText(dir + @"\un.cmd", "exit /b 3");
         const string key = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VsFakeApp";
         using (var k = Registry.LocalMachine.CreateSubKey(key))
@@ -211,7 +211,7 @@ void WindowsTests()
             k.SetValue("UninstallString", $"\"C:\\Windows\\System32\\cmd.exe\" /c \"{dir}\\un.cmd\"");
         }
         using (var k = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run")) k.SetValue("VsFake", $"\"{dir}\\vsfake.exe\" -t");
-        Process.Start("sc.exe", $"create VsFakeSvc binPath= \"\\\"{dir}\\vsfake.exe\\\" -svc\"")!.WaitForExit();
+        Process.Start("sc.exe", $"create VsFakeSvc binPath= \"\\\"{dir}\\vssvc.exe\\\" -svc\"")!.WaitForExit();
         dynamic sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
         var lnk = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms) + @"\Vs Fake App.lnk"; var sc = sh.CreateShortcut(lnk); sc.TargetPath = dir + @"\vsfake.exe"; sc.Save();
         using var busy = Process.Start(new ProcessStartInfo(dir + @"\vsfake.exe", "-n 200 127.0.0.1") { UseShellExecute = false })!;
