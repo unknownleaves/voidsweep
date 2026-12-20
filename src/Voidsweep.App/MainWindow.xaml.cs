@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         _services = Services.All();
         _toast.Tick += (_, _) => { _toast.Stop(); Toast.Visibility = Visibility.Collapsed; };
         _sel.Changed += SelectionChanged;
-        Map.IsChosen = _sel.Has; Map.IsSystem = n => _sel.Blocked(n) is { } why && why != PathGuard.InsideOnly;
+        Map.IsChosen = _sel.Has; Map.IsSystem = n => n.Parent != null && _sel.Blocked(n) is { } why && why != PathGuard.InsideOnly;
         Map.Open += GoTo; Map.Toggle += n => Choose(n);
         Map.Hover += n => MapHint.Text = n == null ? "" : _sel.Blocked(n) is { } b ? b : $"{n.Name.TrimEnd('\\')}, {Format.Size(n.Size)}, {Format.Count(n.Files, "file", "files")}";
         foreach (var k in Enum.GetValues<FileKind>())
