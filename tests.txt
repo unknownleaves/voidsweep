@@ -1,0 +1,71 @@
+ok    guard blocks what Windows needs
+ok    guard allows ordinary items
+ok    guard refuses names Windows would mix up
+ok    sizes read naturally
+ok    treemap fills the area and keeps proportions
+ok    uninstall commands parse
+ok    verdicts need evidence
+ok    launch records decode and match
+ok    app folders are found safely
+ok    apps without a folder are found by shortcut
+ok    cloud-only files take no space
+Junction created for C:\Users\runneradmin\AppData\Local\Temp\voidsweep-test-fiquwect.pw4\scan\jump <<===>> C:\Users\runneradmin\AppData\Local\Temp\voidsweep-test-fiquwect.pw4\elsewhere
+ok    scan totals match the disk, links are not followed
+ok    scan can be cancelled
+Junction created for C:\Users\runneradmin\AppData\Local\Temp\voidsweep-test-fiquwect.pw4\del\jump <<===>> C:\Users\runneradmin\AppData\Local\Temp\voidsweep-test-fiquwect.pw4\target
+ok    delete removes a tree but never a link's target
+ok    delete re-checks the guard
+Junction created for C:\vs-work\tosys <<===>> C:\Windows
+ok    win: real system paths are blocked, however spelled
+ok    win: file open in another program is closed and deleted
+ok    win: running program and its folder are deleted
+ok    win: items that deny everyone are taken over
+ok    win: very long paths
+ok    win: a file this process holds is queued for restart
+[SC] CreateService SUCCESS
+
+C:\Windows\System32>exit /b 3 
+ok    win: whole app removal, with a broken uninstaller
+      InUse           31 GB  Visual Studio Enterprise 2026 | C:\Program Files\Microsoft Visual Studio\18\Enterprise | Opened 6 days ago
+      InUse          3.1 GB  Rtools 4.5 (6768-6492) | C:\rtools45 | Opened 6 days ago
+      NotSure        2.5 GB  Azure Cosmos DB Emulator | C:\Program Files\Azure Cosmos DB Emulator | Installed 6 days ago, with no record of it being opened yet
+      NotSure        2.4 GB  LLVM | C:\Program Files\LLVM | Installed 6 days ago, with no record of it being opened yet
+      NotSure        2.3 GB  Windows Software Development Kit - Windows 10.0.26100.9457 |  | Other apps may depend on this
+      NotSure        1.7 GB  MongoDB 7.0.50 2008R2Plus SSL (64 bit) |  | Voidsweep could not find the program to check
+      NotSure        1.6 GB  Miniconda3 py314_26.10.0-0 (Python 3.14.10 64-bit) | C:\Miniconda | Installed 6 days ago, with no record of it being opened yet
+      NotSure        1.1 GB  Microsoft Edge | C:\Program Files (x86)\Microsoft\Edge\Application | This is part of Windows
+      InUse          1.0 GB  PostgreSQL 17 | C:\Program Files\PostgreSQL\17 | Opened 6 days ago
+      NotSure        980 MB  Strawberry Perl (64-bit) | C:\Strawberry | Installed 7 days ago, with no record of it being opened yet
+      NotSure        837 MB  OpenSSL 3.6.5 (64-bit) | C:\Program Files\OpenSSL | Installed 7 days ago, with no record of it being opened yet
+      NotSure        623 MB  Microsoft Azure Service Fabric | C:\Program Files\Microsoft Service Fabric | Has a background service, so it may be in use without being opened
+      NotSure        576 MB  MySQL Server 8.4 | C:\Program Files\MySQL\MySQL Server 8.4 | Installed 6 days ago, with no record of it being opened yet
+      NotSure        526 MB  Google Chrome | C:\Program Files\Google\Chrome\Application | Has a background service, so it may be in use without being opened
+      NotSure        438 MB  Git | C:\Program Files\Git | Installed 6 days ago, with no record of it being opened yet
+      NotSure        365 MB  Microsoft SQL Server Integration Services Projects |  | No record of it being opened, and no install date
+      NotSure        362 MB  Mozilla Firefox (x64 en-US) | C:\Program Files\Mozilla Firefox | Installed 6 days ago, with no record of it being opened yet
+      NotSure        350 MB  AWS SAM Command Line Interface |  | Voidsweep could not find the program to check
+      NotSure        308 MB  Microsoft SQL Server 2025 LocalDB |  | Voidsweep could not find the program to check
+      NotSure        299 MB  Microsoft Azure CLI (64-bit) |  | Voidsweep could not find the program to check
+      InUse          283 MB  PowerShell 7-x64 | C:\Program Files\PowerShell\7 | Running right now
+      NotSure        276 MB  WiX Toolset v3.14.1.8722 |  | No record of it being opened, and no install date
+      NotSure        209 MB  AWS Command Line Interface v2 |  | Voidsweep could not find the program to check
+      NotSure        199 MB  MongoDB Shell | C:\Program Files\mongosh | Installed 6 days ago, with no record of it being opened yet
+      NotSure        190 MB  R for Windows 4.6.2 | C:\Program Files\R\R-4.6.2 | Installed 6 days ago, with no record of it being opened yet
+      InUse          174 MB  Microsoft Visual Studio Installer | C:\Program Files (x86)\Microsoft Visual Studio\Installer | Opened 6 days ago
+      NotSure        142 MB  CMake | C:\Program Files\CMake | Installed 7 days ago, with no record of it being opened yet
+      NotSure         96 MB  Windows Software Development Kit - Windows 10.0.26100.7705 |  | Other apps may depend on this
+      NotSure         95 MB  Node.js | C:\Program Files\nodejs | Installed 7 days ago, with no record of it being opened yet
+      NotSure         61 MB  ImageMagick 7.1.2-25 Q16-HDRI (64-bit) (2026-06-04) | C:\Program Files\ImageMagick-7.1.2-Q16-HDRI | Installed 7 days ago, with no record of it being opened yet
+      NotSure         54 MB  IIS 10.0 Express |  | Voidsweep could not find the program to check
+      NotSure         40 MB  GitHub CLI |  | Voidsweep could not find the program to check
+      InUse           40 MB  Feedback Hub | C:\Program Files\WindowsApps\Microsoft.WindowsFeedbackHub_1.2512.16303.0_x64__8wekyb3d8bbwe | Opened today
+      NotSure         39 MB  Microsoft SQL Server Data-Tier Application Framework |  | Other apps may depend on this
+      NotSure         35 MB  sbt 1.12.12 |  | Voidsweep could not find the program to check
+      NotSure         33 MB  Inno Setup version 6.7.1 | C:\Program Files (x86)\Inno Setup 6 | Installed 7 days ago, with no record of it being opened yet
+      NotSure         32 MB  Microsoft Azure Service Fabric SDK |  | Other apps may depend on this
+      NotSure         21 MB  Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37029 |  | Other apps may depend on this
+      NotSure         21 MB  Microsoft SQL Server 2016 Management Objects  (x64) |  | Voidsweep could not find the program to check
+      NotSure         21 MB  Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.40660 |  | Other apps may depend on this
+ok    win: app catalogue reads this PC
+
+23 passed, 0 failed

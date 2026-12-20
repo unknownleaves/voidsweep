@@ -1,0 +1,6 @@
+  Determining projects to restore...
+  Restored D:\a\voidsweep\voidsweep\src\Voidsweep.Core\Voidsweep.Core.csproj (in 7.61 sec).
+  Restored D:\a\voidsweep\voidsweep\src\Voidsweep.App\Voidsweep.App.csproj (in 7.61 sec).
+  Voidsweep.Core -> D:\a\voidsweep\voidsweep\src\Voidsweep.Core\bin\Release\net10.0\Voidsweep.Core.dll
+  Voidsweep.App -> D:\a\voidsweep\voidsweep\src\Voidsweep.App\bin\Release\net10.0-windows\win-x64\Voidsweep.dll
+  Voidsweep.App -> D:\a\voidsweep\voidsweep\out\app\
