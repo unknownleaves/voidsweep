@@ -51,6 +51,7 @@ public sealed class ScanProgress
 
 public static class Scanner
 {
+    public static long TSize, NSize, TLink, NLink, TRead, NDir; public static bool NoSize;
     public const long ListedFileSize = 1 << 20;
     const FileAttributes CloudOnly = (FileAttributes)(0x1000 | 0x40000 | 0x400000);
     readonly record struct Entry(string? Name, bool Folder, bool Reparse, long Size, DateTime Changed, FileKind Kind, FileAttributes Attr);
@@ -72,7 +73,7 @@ public static class Scanner
                 foreach (var (node, path) in work.GetConsumingEnumerable())
                 {
                     if (!ct.IsCancellationRequested)
-                        try { ReadFolder(node, path); } catch (Exception) { Interlocked.Increment(ref progress._denied); }
+                        try { long q = System.Diagnostics.Stopwatch.GetTimestamp(); ReadFolder(node, path); Interlocked.Add(ref TRead, System.Diagnostics.Stopwatch.GetTimestamp() - q); Interlocked.Increment(ref NDir); } catch (Exception) { Interlocked.Increment(ref progress._denied); }
                     if (Interlocked.Decrement(ref pending) == 0) work.CompleteAdding();
                 }
             }) { IsBackground = true };
@@ -108,7 +109,7 @@ public static class Scanner
                     {
                         var full = Path.Combine(path, e.Name!);
                         // A link's contents belong to wherever it points, so they are not counted here.
-                        if (e.Reparse && IsLink(full, true)) continue;
+                        if (e.Reparse) Interlocked.Increment(ref NLink); if (e.Reparse && IsLink(full, true)) continue;
                         var child = new Node { Name = e.Name!, IsFolder = true, Parent = node };
                         kids.Add(child);
                         Interlocked.Increment(ref pending);
@@ -118,7 +119,7 @@ public static class Scanner
                     long size = e.Size;
                     if (e.Reparse && size > 0 && IsLink(Path.Combine(path, e.Name!), false)) size = 0;
                     if (size > 0 && OperatingSystem.IsWindows() && (e.Attr & (FileAttributes.Compressed | FileAttributes.SparseFile)) != 0)
-                        size = WindowsPaths.SizeOnDisk(Path.Combine(path, e.Name!), size);
+                        { if (!NoSize) { long q = System.Diagnostics.Stopwatch.GetTimestamp(); size = WindowsPaths.SizeOnDisk(Path.Combine(path, e.Name!), size); Interlocked.Add(ref TSize, System.Diagnostics.Stopwatch.GetTimestamp() - q); } Interlocked.Increment(ref NSize); }
                     files++; bytes += size; kinds[(int)e.Kind] += size;
                     if (size >= ListedFileSize)
                         kids.Add(new Node { Name = e.Name!, Parent = node, Size = size, Files = 1, Changed = e.Changed, Kind = e.Kind });

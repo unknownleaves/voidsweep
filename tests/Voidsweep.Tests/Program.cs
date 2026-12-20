@@ -4,6 +4,18 @@ using System.Security.Principal;
 using Microsoft.Win32;
 using Voidsweep.Core;
 
+if (args.Contains("--time"))
+{
+    WindowsLockBreaker.EnableRights();
+    void Go(string dir, bool no)
+    {
+        Scanner.NoSize = no; Scanner.TSize = Scanner.NSize = Scanner.TRead = Scanner.NDir = Scanner.NLink = 0;
+        var w = Stopwatch.StartNew(); var n = Scanner.ScanAsync(dir, new(), default).Result; double f = Stopwatch.Frequency;
+        Console.WriteLine($"{dir} nosize={no} {w.Elapsed.TotalSeconds:0.0}s files={n.Files} dirs={Scanner.NDir} read={Scanner.TRead / f:0.0}s sizecalls={Scanner.NSize} sizetime={Scanner.TSize / f:0.0}s links={Scanner.NLink} cpu={Environment.ProcessorCount} procCpu={Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds:0.0}");
+    }
+    Go(@"C:\Program Files", true); Go(@"C:\Program Files", true); Go(@"C:\Program Files", false); Go(@"C:\Windows", false); Go(@"C:\Windows", false); Go(@"C:\Windows", true);
+    return 0;
+}
 int passed = 0, failed = 0;
 void Test(string name, Action body)
 {
