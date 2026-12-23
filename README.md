@@ -1,5 +1,7 @@
 # Voidsweep
 
+> **Voidsweep is not open source. All rights reserved.** You need the owner's written permission before you use, share or sell it. To ask, [open an issue](https://github.com/unknownleaves/voidsweep/issues). See [LICENSE](LICENSE).
+
 A Windows app that shows what is filling your drives, points out apps you probably no longer use, and force deletes what you choose.
 
 - **Drives:** pick the drives to scan.
@@ -24,3 +26,7 @@ Run it again to update. Remove it like any other app, from Windows Settings.
 ## Build
 Needs the .NET 10 SDK on Windows: `dotnet publish src/Voidsweep.App -c Release -r win-x64 --self-contained`
 Tests: `dotnet run --project tests/Voidsweep.Tests`. The Windows tests create and delete a fake app, so run them on a spare machine.
+
+## Licence
+
+Copyright © 2026 unknownleaves. All rights reserved. Voidsweep is proprietary software. Using, copying, changing, sharing or selling it needs the owner's written permission, and unauthorised use may lead to legal action: see [LICENSE](LICENSE). Third-party components keep their own licences.
